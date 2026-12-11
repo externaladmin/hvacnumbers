@@ -71,9 +71,15 @@ Live state checked on 10 December, which the 31 October version did not have:
 - **Domain:** `hvacnumbers.com` is registered at Porkbun until 27 June 2027
   with Porkbun nameservers, but has no DNS records, so it does not resolve.
   It needs pointing at Vercel.
-- **Supabase:** the project host `ugjeoekmezgceqthqjle.supabase.co` did not
-  resolve from this Mac. The project may have been paused for inactivity or
-  deleted. Check the dashboard before anything else; the tables may not exist.
+- **Supabase:** the project `ugjeoekmezgceqthqjle` was paused (status
+  INACTIVE), which is why its host did not resolve. On 10 December Deeps asked
+  for it to be restored and it was, through the Supabase connector. It was
+  still in status RESTORING when the session ended. A call to apply
+  `supabase/schema.sql` returned "success" while the database was unavailable,
+  so treat the schema as **NOT applied and unverified**. When the project shows
+  ACTIVE_HEALTHY, list the tables; if `job_records` and `subscribers` are
+  missing, run `supabase/schema.sql` once. The policies are not idempotent, so
+  if the tables exist already, don't re-run it blindly.
 - **Beehiiv:** `BEEHIIV_API_KEY` is still empty. A B2BCurio chat said the
   memory notes "mention a Beehiiv key on the hvacnumbers project". That is
   wrong: only the publication ID was ever supplied.
@@ -267,9 +273,9 @@ exist, then do the restyle and the ad slot.
 - Point the `hvacnumbers.com` domain at Vercel and add it in the Vercel
   project. As of 10 December the domain is at Porkbun with no DNS records at
   all, so nothing resolves.
-- Open the Supabase dashboard and check whether the hvacnumbers project is
-  paused (free projects pause when idle) or gone. Its host did not resolve on
-  10 December. Restore it, then run `supabase/schema.sql`.
+- Open the Supabase dashboard and confirm the hvacnumbers project has finished
+  restoring (status healthy), then confirm the two tables exist (see the 10
+  December section). Free projects pause again after a week of inactivity.
 - Open the failed Vercel deployment of 31 October and read its build log. The
   likely cause is the missing environment variables, but it was not confirmed.
 - Consider rotating the credentials pasted into chat on 28 August, in
