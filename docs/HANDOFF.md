@@ -1,7 +1,8 @@
 # Handoff
 
-Written 31 October 2026 for a move to a different Claude account on the same
-Mac. Read this first. Everything needed to carry on is in this repository, the
+Written 31 October 2026 and brought up to date on 10 December 2026 (see
+"Update, 10 December 2026" below) for a move to a different Claude account on
+the same Mac. Read this first. Everything needed to carry on is in this repository, the
 local-only `docs/private/` folder and the memory folder described below.
 Nothing depends on the old Claude account. If you check `git log` and find
 commits newer than this date, the "where we stopped" section is out of date.
@@ -54,15 +55,48 @@ this work. Check `git rev-parse --show-toplevel` and expect
 
 Don't resume the old conversation. It is long and this file replaces it.
 
+## Update, 10 December 2026
+
+Nothing has been built since 31 October. `git log` ends at `e46318a`, the
+working tree is clean and GitHub matches it. No other chat has run tools in
+this folder; other chats only mention the project.
+
+Live state checked on 10 December, which the 31 October version did not have:
+
+- **Vercel:** the 31 October deployment of `main` failed (GitHub reports
+  "Deployment has failed"), almost certainly because the environment variables
+  are not set in Vercel. The only successful deployment was the empty stub on
+  29 August. `hvacnumbers.vercel.app` returns 404. The build logs need Deeps'
+  Vercel login (`npx vercel inspect dpl_AshL3sjdVEWNjs84xRPe17rvPZAt --logs`).
+- **Domain:** `hvacnumbers.com` is registered at Porkbun until 27 June 2027
+  with Porkbun nameservers, but has no DNS records, so it does not resolve.
+  It needs pointing at Vercel.
+- **Supabase:** the project host `ugjeoekmezgceqthqjle.supabase.co` did not
+  resolve from this Mac. The project may have been paused for inactivity or
+  deleted. Check the dashboard before anything else; the tables may not exist.
+- **Beehiiv:** `BEEHIIV_API_KEY` is still empty. A B2BCurio chat said the
+  memory notes "mention a Beehiiv key on the hvacnumbers project". That is
+  wrong: only the publication ID was ever supplied.
+
+Chats and origin. This build chat is "Hvacnumbers Static Pressure Calculator"
+(`local_07be1066`, from 29 August 2026). The plan and design reference came
+from two Cowork scheduled runs both titled "Builtmath plg research":
+`local_71949f0a` (18 April 2026, wrote the master plan) and `local_afe37f90`
+(24 April 2026, made the BuiltMath prototype pages). Their account-only files
+are copied into `docs/private/` (see `docs/private/README.md`). The chat
+archive goes to
+`/Users/deeps/Documents/Claude-Pro-Inform1ar-Account-Transition/hvacnumbers-archive/`,
+one folder per chat (details in "What did not transfer" at the end). The
+archive was made on 10 December 2026.
+
 ## Where everything lives
 
 **Repository.** `/Users/deeps/Documents/hvacnumbers`, remote `origin` at
 `https://github.com/externaladmin/hvacnumbers.git`. The GitHub repository is
 **public**. Its first commit (28 August 2026, an auto-generated `LICENSE`, a
 one-line README and a `.gitignore`) was merged into local history on 31 October
-rather than overwritten. The repository is connected to Vercel, according to
-Deeps; nobody on the Claude side has verified that because there is no Vercel
-or GitHub CLI access.
+rather than overwritten. The repository is connected to Vercel: GitHub shows
+Vercel deployments for it (see the 10 December update for their state).
 
 **Code layout.**
 
@@ -231,7 +265,13 @@ exist, then do the restyle and the ad slot.
   in `.env.local` and Vercel; no code change is needed and the sync starts
   working, tagging people `hvacnumbers-static-pressure`.
 - Point the `hvacnumbers.com` domain at Vercel and add it in the Vercel
-  project. Its current DNS state is unknown.
+  project. As of 10 December the domain is at Porkbun with no DNS records at
+  all, so nothing resolves.
+- Open the Supabase dashboard and check whether the hvacnumbers project is
+  paused (free projects pause when idle) or gone. Its host did not resolve on
+  10 December. Restore it, then run `supabase/schema.sql`.
+- Open the failed Vercel deployment of 31 October and read its build log. The
+  likely cause is the missing environment variables, but it was not confirmed.
 - Consider rotating the credentials pasted into chat on 28 August, in
   particular the database password, the Supabase account password and the
   Resend key, because they now exist in transcripts. The anon key and GA4 ID
@@ -268,6 +308,14 @@ exist, then do the restyle and the ad slot.
 - The GitHub repository already contained a commit when the first push was
   planned, so a plain push would have been rejected. Merge with
   `--allow-unrelated-histories` and never force-push.
+- Don't trust a one-line memory note as proof something exists. A B2BCurio chat
+  read the note about the Beehiiv key and concluded the key was available, when
+  the note meant it was missing. Check `.env.local` itself (only whether a value
+  is present, never print it).
+- Check live state with a few harmless reads: GitHub's public deployment status
+  for the repo, a DNS lookup of the domain, and a plain GET of the Supabase
+  host. Write curl output to the scratchpad or `/dev/null`, never `/tmp`, which
+  is blocked.
 
 ## Standing rules (copied from memory)
 
@@ -287,6 +335,14 @@ These come from Deeps' memory folder; there is no `CLAUDE.md` anywhere.
   keep answers concise, and end a long answer with a short summary. In copy,
   prefer plain direct phrasing over clever wordplay, and reuse Deeps' own words
   when they have already phrased something well.
+- **Look at every visual before showing it.** Render any image, SVG or HTML
+  preview and inspect it; text must sit fully inside the shape behind it. (This
+  is the rule behind the share-card overflow bug found in this project.) Take a
+  real screenshot and check edges, clipping and contrast before reporting done.
+- **Check connected tools before saying something is unavailable.** Before
+  opening a browser or declaring a tool missing, run ToolSearch with the
+  service name. Deeps connects MCP servers in settings and they show up as
+  deferred tools. Use the connector first and the browser last.
 
 From the build brief and the session itself: build one calculator only and add
 no navigation implying others; never show the email form before the result or
@@ -301,11 +357,24 @@ projects and do not apply here. They are in
 
 ## What did not transfer
 
-Nothing the project needs lives only on the old account. Things that do not
-carry over by themselves: the account's connectors (Gmail, Webflow, Docs,
-Chrome) and any per-account settings, the scheduled tasks under the old
-account, any sign-ins to Vercel, GitHub, Supabase, Resend, Beehiiv and Google
-Analytics, and any Claude link that only opens while logged in to the old
-account. No Claude Docs or published pages were created for hvacnumbers in
-this session. A zip export of the 31 October working session was saved to
-Downloads as a fallback and is not needed for normal work.
+Nothing the project needs lives only on the old account. Checked on
+10 December 2026: there are no artifacts, Claude Docs or Cowork project
+instructions for hvacnumbers. The one account-level scheduled task,
+`builtmath-plg-research` (daily, disabled), is general PLG industry research,
+and its prompt is copied to `docs/private/origin/`. The files from the two
+April Cowork runs are copied to `docs/private/`.
+
+Things that do not carry over by themselves: the account's connectors (Gmail,
+Webflow, Claude Docs, Chrome) and per-account settings, the Cowork scheduled
+task entry itself (re-create it from the copied prompt if wanted), sign-ins to
+Vercel, GitHub, Supabase, Resend, Beehiiv, Porkbun and Google Analytics, and
+any Claude link that only opens while logged in to the old account. The
+project uses none of the connectors itself. Reconnect them under Settings,
+Connectors on the new account, and sign Claude in Chrome in again.
+
+Chat archive: `/Users/deeps/Documents/Claude-Pro-Inform1ar-Account-Transition/hvacnumbers-archive/`
+with one folder per chat: `01-build-session-2026-08-29` (this build chat,
+`local_07be1066`), `02-cowork-plg-research-2026-04-18` (`local_71949f0a`, wrote
+the master plan) and `03-cowork-plg-research-2026-04-24` (`local_afe37f90`,
+made the BuiltMath prototype pages). Don't resume them; this file replaces
+them. Zip exports of the build chat were also saved to Downloads.
